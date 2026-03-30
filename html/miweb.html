@@ -1,13 +1,546 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h1>Bienvenidos a mi web</h1>
-    <hr>
-    <img src="https://www.cursosgis.com/wp-content/uploads/0-8.png" alt="">
-</body>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema Solar - CRUD Planetas</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: #0a0a1a;
+        color: #e0e0e0;
+        min-height: 100vh;
+      }
+
+      header {
+        background: linear-gradient(135deg, #1a1a3e, #0d0d2b);
+        border-bottom: 2px solid #3a3aff44;
+        padding: 20px 40px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      header h1 {
+        font-size: 1.8rem;
+        color: #a0c4ff;
+      }
+
+      header span {
+        font-size: 2rem;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 30px 20px;
+      }
+
+      /* FORMULARIO */
+      .form-section {
+        background: #111130;
+        border: 1px solid #2a2a5a;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 32px;
+      }
+
+      .form-section h2 {
+        color: #7eb8ff;
+        margin-bottom: 20px;
+        font-size: 1.2rem;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .form-grid .full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        display: block;
+        font-size: 0.82rem;
+        color: #8888bb;
+        margin-bottom: 5px;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        background: #0d0d22;
+        border: 1px solid #2a2a5a;
+        border-radius: 6px;
+        color: #e0e0e0;
+        padding: 9px 12px;
+        font-size: 0.9rem;
+        transition: border-color 0.2s;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #5555ff;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      button {
+        padding: 10px 22px;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          opacity 0.2s,
+          transform 0.1s;
+      }
+
+      button:hover {
+        opacity: 0.85;
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: #3a5eff;
+        color: white;
+      }
+      .btn-warning {
+        background: #e6a817;
+        color: #111;
+      }
+      .btn-danger {
+        background: #e63946;
+        color: white;
+      }
+      .btn-secondary {
+        background: #2a2a4a;
+        color: #aaa;
+      }
+
+      /* MENSAJE */
+      #mensaje {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+        display: none;
+      }
+
+      #mensaje.ok {
+        background: #1a3a1a;
+        border: 1px solid #3a7a3a;
+        color: #7eff7e;
+        display: block;
+      }
+      #mensaje.err {
+        background: #3a1a1a;
+        border: 1px solid #7a3a3a;
+        color: #ff8080;
+        display: block;
+      }
+
+      /* LISTA */
+      .lista-section h2 {
+        color: #7eb8ff;
+        margin-bottom: 16px;
+        font-size: 1.2rem;
+      }
+
+      .planeta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+      }
+
+      .planeta-card {
+        background: #111130;
+        border: 1px solid #2a2a5a;
+        border-radius: 12px;
+        padding: 18px;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+
+      .planeta-card:hover {
+        border-color: #4444aa;
+        transform: translateY(-2px);
+      }
+
+      .planeta-card .card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .planeta-card .emoji {
+        font-size: 1.8rem;
+      }
+
+      .planeta-card h3 {
+        font-size: 1.1rem;
+        color: #a0c4ff;
+      }
+
+      .planeta-card .badge {
+        display: inline-block;
+        font-size: 0.72rem;
+        padding: 2px 8px;
+        border-radius: 20px;
+        background: #1a1a4a;
+        color: #7eb8ff;
+        border: 1px solid #3a3a7a;
+        margin-bottom: 8px;
+      }
+
+      .planeta-card .datos {
+        font-size: 0.82rem;
+        color: #8888bb;
+        line-height: 1.7;
+        margin-bottom: 10px;
+      }
+
+      .planeta-card .descripcion {
+        font-size: 0.82rem;
+        color: #aaa;
+        font-style: italic;
+        margin-bottom: 14px;
+        border-left: 2px solid #3a3a7a;
+        padding-left: 10px;
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .card-actions button {
+        flex: 1;
+        padding: 7px;
+        font-size: 0.8rem;
+      }
+
+      #id-editar {
+        background: #0d0d22;
+        color: #6688ff;
+        border: 1px solid #2a2a5a;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span>🪐</span>
+      <h1>Sistema Solar — CRUD de Planetas</h1>
+    </header>
+
+    <div class="container">
+      <div class="form-section">
+        <h2 id="form-titulo">➕ Agregar nuevo planeta</h2>
+
+        <div
+          style="
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+          "
+        >
+          <label style="margin: 0">ID en edición:</label>
+          <span id="id-editar">—</span>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>Nombre *</label>
+            <input type="text" id="nombre" placeholder="Ej: Marte" />
+          </div>
+          <div>
+            <label>Tipo *</label>
+            <select id="tipo">
+              <option value="">— Seleccionar —</option>
+              <option value="Planeta Terrestre">Planeta Terrestre</option>
+              <option value="Planeta Gaseoso">Planeta Gaseoso</option>
+              <option value="Planeta de Hielo">Planeta de Hielo</option>
+              <option value="Planeta Enano">Planeta Enano</option>
+            </select>
+          </div>
+          <div>
+            <label>Diámetro (km) *</label>
+            <input type="number" id="diametroKm" placeholder="Ej: 6792" />
+          </div>
+          <div>
+            <label>Distancia al Sol (mill. km) *</label>
+            <input
+              type="number"
+              id="distanciaSOLmillKm"
+              step="0.1"
+              placeholder="Ej: 227.9"
+            />
+          </div>
+          <div>
+            <label>Cantidad de Lunas *</label>
+            <input type="number" id="lunas" min="0" placeholder="Ej: 2" />
+          </div>
+          <div>
+            <label>¿Tiene Anillos? *</label>
+            <select id="tieneAnillos">
+              <option value="">— Seleccionar —</option>
+              <option value="false">No</option>
+              <option value="true">Sí</option>
+            </select>
+          </div>
+          <div class="full">
+            <label>Descripción *</label>
+            <textarea
+              id="descripcion"
+              placeholder="Descripción del planeta..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="guardarPlaneta()">
+            💾 Guardar
+          </button>
+          <button class="btn-secondary" onclick="limpiarFormulario()">
+            ✖ Cancelar
+          </button>
+        </div>
+      </div>
+
+      <!-- MENSAJE -->
+      <div id="mensaje"></div>
+
+      <!-- LISTA -->
+      <div class="lista-section">
+        <h2>🌌 Planetas registrados</h2>
+        <div class="planeta-grid" id="lista-planetas">
+          <p style="color: #666">Cargando planetas...</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const BASE = "/planetas";
+      let modoEdicion = false;
+      let idEditando = null;
+
+      // Emojis por tipo
+      const emojiPorTipo = {
+        "Planeta Terrestre": "🌍",
+        "Planeta Gaseoso": "🟠",
+        "Planeta de Hielo": "🔵",
+        "Planeta Enano": "⚫",
+      };
+
+      async function cargarPlanetas() {
+        try {
+          const res = await fetch(BASE);
+          const data = await res.json();
+          renderPlanetas(data);
+        } catch (error) {
+          mostrarMensaje(
+            "Error al conectar con el servidor: " + error.message,
+            "err",
+          );
+        }
+      }
+
+      function renderPlanetas(planetas) {
+        const contenedor = document.getElementById("lista-planetas");
+
+        if (!planetas.length) {
+          contenedor.innerHTML =
+            '<p style="color:#666;">No hay planetas registrados.</p>';
+          return;
+        }
+
+        contenedor.innerHTML = planetas
+          .map(
+            (p) => `
+      <div class="planeta-card">
+        <div class="card-header">
+          <span class="emoji">${emojiPorTipo[p.tipo] || "🪐"}</span>
+          <div>
+            <h3>${p.nombre}</h3>
+            <span class="badge">${p.tipo}</span>
+          </div>
+        </div>
+        <div class="datos">
+          📏 Diámetro: <strong>${p.diametroKm.toLocaleString()} km</strong><br>
+          ☀️ Distancia al Sol: <strong>${p.distanciaSOLmillKm} mill. km</strong><br>
+          🌕 Lunas: <strong>${p.lunas}</strong><br>
+          💍 Anillos: <strong>${p.tieneAnillos ? "Sí" : "No"}</strong>
+        </div>
+        <div class="descripcion">${p.descripcion}</div>
+        <div class="card-actions">
+          <button class="btn-warning" onclick="editarPlaneta(${p.id})">✏️ Editar</button>
+          <button class="btn-danger"  onclick="eliminarPlaneta(${p.id}, '${p.nombre}')">🗑️ Eliminar</button>
+        </div>
+      </div>
+    `,
+          )
+          .join("");
+      }
+
+      async function guardarPlaneta() {
+        const datos = {
+          nombre: document.getElementById("nombre").value,
+          tipo: document.getElementById("tipo").value,
+          diametroKm: parseFloat(document.getElementById("diametroKm").value),
+          distanciaSOLmillKm: parseFloat(
+            document.getElementById("distanciaSOLmillKm").value,
+          ),
+          lunas: parseInt(document.getElementById("lunas").value),
+          tieneAnillos:
+            document.getElementById("tieneAnillos").value === "true",
+          descripcion: document.getElementById("descripcion").value,
+        };
+
+        try {
+          let res;
+          if (modoEdicion) {
+            res = await fetch(`${BASE}/${idEditando}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(datos),
+            });
+          } else {
+            res = await fetch(BASE, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(datos),
+            });
+          }
+
+          const resultado = await res.json();
+
+          if (!res.ok) {
+            const errores =
+              resultado.errores?.map((e) => e.msg).join(", ") ||
+              resultado.error;
+            mostrarMensaje("Error: " + errores, "err");
+            return;
+          }
+
+          mostrarMensaje(resultado.mensaje, "ok");
+          limpiarFormulario();
+          cargarPlanetas();
+        } catch (error) {
+          mostrarMensaje(
+            "Error al conectar con el servidor: " + error.message,
+            "err",
+          );
+        }
+      }
+
+      async function editarPlaneta(id) {
+        try {
+          const res = await fetch(`${BASE}/${id}`);
+          const p = await res.json();
+
+          document.getElementById("nombre").value = p.nombre;
+          document.getElementById("tipo").value = p.tipo;
+          document.getElementById("diametroKm").value = p.diametroKm;
+          document.getElementById("distanciaSOLmillKm").value =
+            p.distanciaSOLmillKm;
+          document.getElementById("lunas").value = p.lunas;
+          document.getElementById("tieneAnillos").value = String(
+            p.tieneAnillos,
+          );
+          document.getElementById("descripcion").value = p.descripcion;
+
+          modoEdicion = true;
+          idEditando = id;
+          document.getElementById("id-editar").textContent = id;
+          document.getElementById("form-titulo").textContent =
+            "✏️ Editar planeta";
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (error) {
+          mostrarMensaje("Error al cargar el planeta: " + error.message, "err");
+        }
+      }
+
+      async function eliminarPlaneta(id, nombre) {
+        if (!confirm(`¿Estás seguro de eliminar "${nombre}"?`)) return;
+
+        try {
+          const res = await fetch(`${BASE}/${id}`, { method: "DELETE" });
+          const resultado = await res.json();
+
+          if (!res.ok) {
+            mostrarMensaje("Error: " + resultado.error, "err");
+            return;
+          }
+
+          mostrarMensaje(resultado.mensaje, "ok");
+          cargarPlanetas();
+        } catch (error) {
+          mostrarMensaje(
+            "Error al conectar con el servidor: " + error.message,
+            "err",
+          );
+        }
+      }
+
+      function limpiarFormulario() {
+        [
+          "nombre",
+          "diametroKm",
+          "distanciaSOLmillKm",
+          "lunas",
+          "descripcion",
+        ].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+        document.getElementById("tipo").value = "";
+        document.getElementById("tieneAnillos").value = "";
+        modoEdicion = false;
+        idEditando = null;
+        document.getElementById("id-editar").textContent = "—";
+        document.getElementById("form-titulo").textContent =
+          "➕ Agregar nuevo planeta";
+      }
+
+      function mostrarMensaje(texto, tipo) {
+        const el = document.getElementById("mensaje");
+        el.textContent = texto;
+        el.className = tipo;
+        setTimeout(() => {
+          el.className = "";
+          el.style.display = "none";
+        }, 4000);
+      }
+
+      // Cargar al iniciar
+      cargarPlanetas();
+    </script>
+  </body>
 </html>

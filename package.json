@@ -1,18 +1,20 @@
 {
-  "name": "fs-2-tt-35",
+  "name": "planeta-app",
   "version": "1.0.0",
-  "description": "Crear una app que será un servidor de APIs con el modelo MVC",
+  "description": "CRUD de Planetas con Express + MVC",
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "indexado": "node --watch index.js"
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "author": "Yo",
-  "license": "MIT",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
-    "cors": "^2.8.6",
-    "express": "^5.2.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-validator": "^7.2.1",
     "path": "^0.12.7"
   }
 }
